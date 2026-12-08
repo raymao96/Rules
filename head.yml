@@ -1,7 +1,7 @@
 port: 1087
 socks-port: 1080
-redir-port: 7892
-tproxy-port: 7893
+redir-port: 1088
+tproxy-port: 1089
 mixed-port: 7890
 allow-lan: true
 bind-address: "*"
@@ -12,7 +12,6 @@ skip-proxy: '127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10
 ipv6: true
 tun:
   enable: false
-  stack: mixed
   dns-hijack:
     - any:53
     - tcp://any:53
@@ -20,6 +19,26 @@ tun:
   auto-detect-interface: true
   strict-route: true
   ipv6: true
+  route-exclude-address:
+    - 100.64.0.0/10
+    - 100.100.100.100/32
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - 'Mijia Cloud'
+    - '+.push.apple.com'
 
 dns:
   enable: true
@@ -37,10 +56,12 @@ dns:
     - 'https://doh.pub/dns-query#DIRECT'
   # 一般國外網域：經代理
   nameserver:
-    - 'https://1.1.1.1/dns-query#GLOBAL'
-    - 'https://1.0.0.1/dns-query#GLOBAL'
+    - 'https://1.1.1.1/dns-query#🔰 境外流量'
+    - 'https://1.0.0.1/dns-query#🔰 境外流量'
   # 國內網域：國內 DoH
   nameserver-policy:
+    '+.ts.net':
+      - '100.100.100.100'
     'geosite:cn':
       - 'https://dns.alidns.com/dns-query#DIRECT'
       - 'https://doh.pub/dns-query#DIRECT'
@@ -55,23 +76,21 @@ dns:
     - '*.*.xboxlive.com'
     - '*.msftncsi.com'
     - 'www.msftconnecttest.com'
-    - '+.x.com'
-    - '+.twitter.com'
-    - '+.twimg.com'
-    - '+.t.co'
+    - "+.ts.net"
+    - "100.100.100.100"
 
 proxies:
 
 proxy-groups:
   - { name: "🔰 境外流量", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量"] }
-  - { name: "🇨🇳 境内流量", type: select, proxies: ["DIRECT",/^(?=.*aaa)(?=.*bbb).*$/] }
+  - { name: "🇨🇳 境内流量", type: select, proxies: ["DIRECT",/^(?=.*aaa)(?=.*bbb).*$/], url: "https://connectivitycheck.platform.hicloud.com/generate_204" }
   - { name: "♻️ Auto", type: fallback, proxies: [/^(.*)(TW|HK|MO|JP|KR|SG|US)+(.*)$/], url: "http://www.gstatic.com/generate_204", interval: 180 }
-  - { name: "🤖 AI", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量",/^(.*)(TW|HK|JP|KR|SG|US|DE)+(.*)$/] }
-  - { name: "🍎 Apple", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
-  - { name: "Ⓜ️ Microsoft", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
-  - { name: "🎬 YouTube", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量",/^(.*)(TW|HK|MO|JP|KR|SG|US|DE)+(.*)$/] }
-  - { name: "🎬 Netflix", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量",/^(.*)(TW|HK|JP|US|DE)+(.*)$/] }
-  - { name: "🎬 Disney", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量",/^(.*)(TW|HK|JP|US|DE)+(.*)$/] }
-  - { name: "🎬 BiliBili", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|MO)+(.*)$/] }
+  - { name: "🤖 AI", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量", /^(.*)(TW|HK|JP|KR|SG|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🍎 Apple", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto", /^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
+  - { name: "Ⓜ️ Microsoft", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto", /^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
+  - { name: "🎬 YouTube", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|MO|JP|KR|SG|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 Netflix", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|JP|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 Disney", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|JP|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 BiliBili", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|MO)+(.*)$/], url: "https://connectivitycheck.platform.hicloud.com/generate_204" }
 
 rules:

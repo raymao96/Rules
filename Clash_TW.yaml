@@ -4,6 +4,13 @@
   - IP-CIDR,1.1.1.1/32,🔰 境外流量
   - IP-CIDR,1.0.0.1/32,🔰 境外流量
   
+  # Tailscale
+  - DOMAIN-SUFFIX,ts.net,DIRECT
+  - PROCESS-NAME,tailscaled.exe,DIRECT
+  - PROCESS-NAME,Tailscale,DIRECT
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
+
   # VPS
   - DOMAIN-SUFFIX,my.yecaoyun.com,DIRECT
 
@@ -16,26 +23,45 @@
   - DOMAIN-KEYWORD,audio-edge-,🍎 Apple
   - DOMAIN-KEYWORD,podcasts,🍎 Apple
 
-  # Google Play & Youtube
+  # 禁用 QUIC (UDP 443) 強制回退 TCP TLS 1.3，避免 Google/YouTube 跨節點 SSL 握手錯誤
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
 
-  - DOMAIN-SUFFIX,services.googleapis.cn,🎬 YouTube
-  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,DIRECT
-  - DOMAIN-SUFFIX,clientservices.googleapis.com,🎬 YouTube
+  # YouTube (純影音與大流量網域，優先於 Google/Gemini)
+  - DOMAIN-SUFFIX,youtube.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtu.be,🎬 YouTube
+  - DOMAIN-SUFFIX,googlevideo.com,🎬 YouTube
+  - DOMAIN-SUFFIX,ytimg.com,🎬 YouTube
   - DOMAIN-SUFFIX,ggpht.com,🎬 YouTube
-  - DOMAIN-SUFFIX,gstatic.com,🎬 YouTube
-  - DOMAIN-SUFFIX,deepmind.com,🎬 YouTube
-  - DOMAIN-SUFFIX,opal.goog,🎬 YouTube
-  - DOMAIN-KEYWORD,google,🎬 YouTube
+  - DOMAIN-SUFFIX,youtube-nocookie.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtube-ui.l.google.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtubei.googleapis.com,🎬 YouTube
+  - DOMAIN-SUFFIX,yt.be,🎬 YouTube
+  - DOMAIN-SUFFIX,withyoutube.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtubeeducation.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtubekids.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtubemobilesupport.com,🎬 YouTube
+  - DOMAIN-SUFFIX,gvt1.com,🎬 YouTube
+  - DOMAIN-KEYWORD,gvt2,🎬 YouTube
+  - DOMAIN-KEYWORD,youtube,🎬 YouTube
+
+  # Google & Gemini & Antigravity (與 YouTube 分離，僅補 v2fly/google-deepmind 未涵蓋與共用基礎服務)
+  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,DIRECT
+  - DOMAIN-SUFFIX,antigravity.dev,🤖 AI
+  - DOMAIN-KEYWORD,antigravity,🤖 AI
+  - DOMAIN-SUFFIX,opal.goog,🤖 AI
+  - DOMAIN-SUFFIX,g.ai,🤖 AI
+  - DOMAIN-SUFFIX,c.gle,🤖 AI
+  - DOMAIN-SUFFIX,gstatic.com,🤖 AI
+  - DOMAIN-SUFFIX,services.googleapis.cn,🤖 AI
+  - DOMAIN-SUFFIX,clientservices.googleapis.com,🤖 AI
+  - DOMAIN-KEYWORD,google,🤖 AI
   
-  # AI
+  # AI (僅補 v2fly/anthropic 與 AI Suite 未涵蓋項目)
   - DOMAIN-SUFFIX,openrouter.ai,🤖 AI
   - DOMAIN-SUFFIX,opencode.ai,🤖 AI
   - DOMAIN-SUFFIX,pi.dev,🤖 AI
   - DOMAIN-SUFFIX,pi-web.dev,🤖 AI
-  - DOMAIN-SUFFIX,claudemcpclient.com,🤖 AI
-  - DOMAIN-SUFFIX,claudemcpcontent.com,🤖 AI
   - DOMAIN,anthropic.com.cdn.cloudflare.net,🤖 AI
-  - DOMAIN,servd-anthropic-website.b-cdn.net,🤖 AI
   - DOMAIN,anthropic.auth0.com,🤖 AI
   - DOMAIN,anthropic-com.ghost.io,🤖 AI
   - DOMAIN-SUFFIX,withpersona.com,🤖 AI
@@ -48,7 +74,6 @@
   - IP-CIDR,160.79.104.0/21,🤖 AI
   - IP-CIDR6,2607:6bc0::/32,🤖 AI
   - IP-ASN,399358,🤖 AI,no-resolve
-  - GEOSITE,anthropic,🤖 AI
   - GEOSITE,category-ntp,🤖 AI
 
   # Wechat.com
@@ -146,10 +171,7 @@
   - DOMAIN-SUFFIX,adobe.io,REJECT
   - DOMAIN-SUFFIX,adobestats.io,REJECT
   - DOMAIN,lcs-cops.adobe.io,DIRECT
-  - DOMAIN-KEYWORD,gvt2,🎬 YouTube
   - DOMAIN-SUFFIX,doubleclick.net,🎬 YouTube
-  - DOMAIN-SUFFIX,googleadservices.com,🎬 YouTube
-  - DOMAIN-SUFFIX,googlesyndication.com,🎬 YouTube
   - DOMAIN-SUFFIX,bahamut.com.tw,🔰 境外流量
   - DOMAIN-SUFFIX,gamer.com.tw,🔰 境外流量
   - DOMAIN,gamer-cds.cdn.hinet.net,🔰 境外流量

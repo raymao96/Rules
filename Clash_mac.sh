@@ -40,6 +40,8 @@ wget https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Proxy.y
 wget https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Speedtest.yaml
 wget https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Media/DMM.yaml
 wget https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/AI%20Suite.yaml
+wget -O google-deepmind.txt https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind
+wget -O anthropic.txt https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/anthropic
 wget https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Game/Game.yaml
 wget https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Reddit/Reddit.yaml
 wget https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/MOMOShop/MOMOShop.yaml
@@ -94,7 +96,6 @@ sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🔰 境外流量/g' KKBOX.yaml > KKBOX1.yaml
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🔰 境外流量/g' KKTV.yaml > KKTV1.yaml
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🔰 境外流量/g' Line\ TV.yaml > LineTV.yaml
-sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e '/google/d' -e '/deepmind/d' -e '/gstatic/d' -e '/opal\.goog/d' -e 's/$/,🤖 AI/g' AI\ Suite.yaml > AI_Suite.yaml
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,Ⓜ️ Microsoft/g' Microsoft.yaml > Microsoft1.yaml
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🍎 Apple/g' Apple.yaml > Apple1.yaml
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🍎 Apple/g' Apple\ Music.yaml > Apple_Music.yaml
@@ -103,6 +104,38 @@ sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🎬 Disney/g' Disney\ Plus.yaml > Disney.yaml
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🎬 Netflix/g' Netflix.yaml > Netflix1.yaml
 sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🎬 BiliBili/g' Bilibili.yaml > Bilibili1.yaml
+
+# 轉換 v2fly/domain-list-community 原始規則為 Clash 格式（自動處理 full:、行內註解與 @屬性）
+convert_v2fly_to_clash() {
+  local infile="$1"
+  local policy="$2"
+  awk -v policy="$policy" '
+    {
+      sub(/\r$/, "")
+      sub(/#.*$/, "")
+      gsub(/[[:space:]]+@[^[:space:]]+/, "")
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "")
+      if ($0 == "" || $0 ~ /^(include|regexp):/) next
+      if ($0 ~ /^full:/) {
+        sub(/^full:/, "")
+        printf "  - DOMAIN,%s,%s\n", $0, policy
+      } else if ($0 ~ /^domain:/) {
+        sub(/^domain:/, "")
+        printf "  - DOMAIN-SUFFIX,%s,%s\n", $0, policy
+      } else if ($0 ~ /^keyword:/) {
+        sub(/^keyword:/, "")
+        printf "  - DOMAIN-KEYWORD,%s,%s\n", $0, policy
+      } else {
+        printf "  - DOMAIN-SUFFIX,%s,%s\n", $0, policy
+      }
+    }
+  ' "$infile"
+}
+
+sed -e '/payload/d' -e '/no-resolve/d' -e '/PROCESS-NAME/d' -e '/^[ ]*$/d' -e '/#/d' -e '/IP-ASN/d' -e 's/$/,🤖 AI/g' AI\ Suite.yaml > AI_Suite_raw.yaml
+convert_v2fly_to_clash google-deepmind.txt "🤖 AI" > Google_DeepMind1.yaml
+convert_v2fly_to_clash anthropic.txt "🤖 AI" > Anthropic1.yaml
+cat AI_Suite_raw.yaml Google_DeepMind1.yaml Anthropic1.yaml | awk '!seen[$0]++' > AI_Suite.yaml
 
 # 重新加上註釋（在 MacOS 上執行）
 sed -i '' -e '1i \
@@ -272,8 +305,8 @@ if ! awk '
 
     rule_count++
 
-    # 1. 黏行檢查
-    if ($0 ~ /^[[:space:]]*-[[:space:]]*[A-Z][A-Z0-9-]*,/) {
+    # 1. 黏行檢查（略過 AND/OR/NOT 複合規則內的子條件如 DST-PORT）
+    if ($0 ~ /^[[:space:]]*-[[:space:]]*[A-Z][A-Z0-9-]*,/ && $0 !~ /^[[:space:]]*-[[:space:]]*(AND|OR|NOT),/) {
       rest = $0
       sub(/^[[:space:]]*-[[:space:]]*[A-Z][A-Z0-9-]*,/, "", rest)
       if (rest ~ /-[[:space:]]*[A-Z][A-Z0-9-]*,/) {
@@ -303,6 +336,14 @@ if ! awk '
       }
       policy = parts[2]
       key = "MATCH"
+    } else if (rtype == "AND" || rtype == "OR" || rtype == "NOT") {
+      if (n < 3) {
+        printf "錯誤：複合規則欄位不足（第 %d 行）：%s\n", NR, $0 > "/dev/stderr"
+        invalid = 1
+        next
+      }
+      policy = parts[n]
+      key = body
     } else {
       if (n < 3 || parts[2] == "") {
         printf "錯誤：規則欄位不足（第 %d 行）：%s\n", NR, $0 > "/dev/stderr"

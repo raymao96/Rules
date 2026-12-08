@@ -1,4 +1,4 @@
-# 更新日期： 2026-11-24 18:28
+# 更新日期： 2026-12-08 11:01
 port: 1087
 socks-port: 1080
 redir-port: 7892
@@ -13,7 +13,6 @@ skip-proxy: '127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10
 ipv6: true
 tun:
   enable: false
-  stack: mixed
   dns-hijack:
     - any:53
     - tcp://any:53
@@ -21,6 +20,26 @@ tun:
   auto-detect-interface: true
   strict-route: true
   ipv6: true
+  route-exclude-address:
+    - 100.64.0.0/10
+    - 100.100.100.100/32
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - 'Mijia Cloud'
+    - '+.push.apple.com'
 
 dns:
   enable: true
@@ -38,10 +57,12 @@ dns:
     - 'https://doh.pub/dns-query#DIRECT'
   # 一般國外網域：經代理
   nameserver:
-    - 'https://1.1.1.1/dns-query#GLOBAL'
-    - 'https://1.0.0.1/dns-query#GLOBAL'
+    - 'https://1.1.1.1/dns-query#🔰 境外流量'
+    - 'https://1.0.0.1/dns-query#🔰 境外流量'
   # 國內網域：國內 DoH
   nameserver-policy:
+    '+.ts.net':
+      - '100.100.100.100'
     'geosite:cn':
       - 'https://dns.alidns.com/dns-query#DIRECT'
       - 'https://doh.pub/dns-query#DIRECT'
@@ -56,24 +77,22 @@ dns:
     - '*.*.xboxlive.com'
     - '*.msftncsi.com'
     - 'www.msftconnecttest.com'
-    - '+.x.com'
-    - '+.twitter.com'
-    - '+.twimg.com'
-    - '+.t.co'
+    - "+.ts.net"
+    - "100.100.100.100"
 
 proxies:
 
 proxy-groups:
   - { name: "🔰 境外流量", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量"] }
-  - { name: "🇨🇳 境内流量", type: select, proxies: ["DIRECT",/^(?=.*aaa)(?=.*bbb).*$/] }
+  - { name: "🇨🇳 境内流量", type: select, proxies: ["DIRECT",/^(?=.*aaa)(?=.*bbb).*$/], url: "https://connectivitycheck.platform.hicloud.com/generate_204" }
   - { name: "♻️ Auto", type: fallback, proxies: [/^(.*)(TW|HK|MO|JP|KR|SG|US)+(.*)$/], url: "http://www.gstatic.com/generate_204", interval: 180 }
-  - { name: "🤖 AI", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量",/^(.*)(TW|HK|JP|KR|SG|US|DE)+(.*)$/] }
-  - { name: "🍎 Apple", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
-  - { name: "Ⓜ️ Microsoft", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
-  - { name: "🎬 YouTube", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量",/^(.*)(TW|HK|MO|JP|KR|SG|US|DE)+(.*)$/] }
-  - { name: "🎬 Netflix", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量",/^(.*)(TW|HK|JP|US|DE)+(.*)$/] }
-  - { name: "🎬 Disney", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量",/^(.*)(TW|HK|JP|US|DE)+(.*)$/] }
-  - { name: "🎬 BiliBili", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|MO)+(.*)$/] }
+  - { name: "🤖 AI", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量", /^(.*)(TW|HK|JP|KR|SG|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🍎 Apple", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto", /^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
+  - { name: "Ⓜ️ Microsoft", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto", /^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
+  - { name: "🎬 YouTube", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|MO|JP|KR|SG|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 Netflix", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|JP|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 Disney", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|JP|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 BiliBili", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|MO)+(.*)$/], url: "https://connectivitycheck.platform.hicloud.com/generate_204" }
 
 rules:
 
@@ -84,6 +103,14 @@ rules:
   - IP-CIDR,1.1.1.1/32,🔰 境外流量
   - IP-CIDR,1.0.0.1/32,🔰 境外流量
   
+
+  # Tailscale
+  - DOMAIN-SUFFIX,ts.net,DIRECT
+  - PROCESS-NAME,tailscaled.exe,DIRECT
+  - PROCESS-NAME,Tailscale,DIRECT
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
+
 
   # VPS
   - DOMAIN-SUFFIX,my.yecaoyun.com,DIRECT
@@ -99,27 +126,48 @@ rules:
   - DOMAIN-KEYWORD,podcasts,🍎 Apple
 
 
-  # Google Play & Youtube
+  # 禁用 QUIC (UDP 443) 強制回退 TCP TLS 1.3，避免 Google/YouTube 跨節點 SSL 握手錯誤
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
 
-  - DOMAIN-SUFFIX,services.googleapis.cn,🎬 YouTube
-  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,DIRECT
-  - DOMAIN-SUFFIX,clientservices.googleapis.com,🎬 YouTube
+
+  # YouTube (純影音與大流量網域，優先於 Google/Gemini)
+  - DOMAIN-SUFFIX,youtube.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtu.be,🎬 YouTube
+  - DOMAIN-SUFFIX,googlevideo.com,🎬 YouTube
+  - DOMAIN-SUFFIX,ytimg.com,🎬 YouTube
   - DOMAIN-SUFFIX,ggpht.com,🎬 YouTube
-  - DOMAIN-SUFFIX,gstatic.com,🎬 YouTube
-  - DOMAIN-SUFFIX,deepmind.com,🎬 YouTube
-  - DOMAIN-SUFFIX,opal.goog,🎬 YouTube
-  - DOMAIN-KEYWORD,google,🎬 YouTube
+  - DOMAIN-SUFFIX,youtube-nocookie.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtube-ui.l.google.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtubei.googleapis.com,🎬 YouTube
+  - DOMAIN-SUFFIX,yt.be,🎬 YouTube
+  - DOMAIN-SUFFIX,withyoutube.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtubeeducation.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtubekids.com,🎬 YouTube
+  - DOMAIN-SUFFIX,youtubemobilesupport.com,🎬 YouTube
+  - DOMAIN-SUFFIX,gvt1.com,🎬 YouTube
+  - DOMAIN-KEYWORD,gvt2,🎬 YouTube
+  - DOMAIN-KEYWORD,youtube,🎬 YouTube
+
+
+  # Google & Gemini & Antigravity (與 YouTube 分離，僅補 v2fly/google-deepmind 未涵蓋與共用基礎服務)
+  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com,DIRECT
+  - DOMAIN-SUFFIX,antigravity.dev,🤖 AI
+  - DOMAIN-KEYWORD,antigravity,🤖 AI
+  - DOMAIN-SUFFIX,opal.goog,🤖 AI
+  - DOMAIN-SUFFIX,g.ai,🤖 AI
+  - DOMAIN-SUFFIX,c.gle,🤖 AI
+  - DOMAIN-SUFFIX,gstatic.com,🤖 AI
+  - DOMAIN-SUFFIX,services.googleapis.cn,🤖 AI
+  - DOMAIN-SUFFIX,clientservices.googleapis.com,🤖 AI
+  - DOMAIN-KEYWORD,google,🤖 AI
   
 
-  # AI
+  # AI (僅補 v2fly/anthropic 與 AI Suite 未涵蓋項目)
   - DOMAIN-SUFFIX,openrouter.ai,🤖 AI
   - DOMAIN-SUFFIX,opencode.ai,🤖 AI
   - DOMAIN-SUFFIX,pi.dev,🤖 AI
   - DOMAIN-SUFFIX,pi-web.dev,🤖 AI
-  - DOMAIN-SUFFIX,claudemcpclient.com,🤖 AI
-  - DOMAIN-SUFFIX,claudemcpcontent.com,🤖 AI
   - DOMAIN,anthropic.com.cdn.cloudflare.net,🤖 AI
-  - DOMAIN,servd-anthropic-website.b-cdn.net,🤖 AI
   - DOMAIN,anthropic.auth0.com,🤖 AI
   - DOMAIN,anthropic-com.ghost.io,🤖 AI
   - DOMAIN-SUFFIX,withpersona.com,🤖 AI
@@ -132,7 +180,6 @@ rules:
   - IP-CIDR,160.79.104.0/21,🤖 AI
   - IP-CIDR6,2607:6bc0::/32,🤖 AI
   - IP-ASN,399358,🤖 AI,no-resolve
-  - GEOSITE,anthropic,🤖 AI
   - GEOSITE,category-ntp,🤖 AI
 
 
@@ -232,10 +279,7 @@ rules:
   - DOMAIN-SUFFIX,adobe.io,REJECT
   - DOMAIN-SUFFIX,adobestats.io,REJECT
   - DOMAIN,lcs-cops.adobe.io,DIRECT
-  - DOMAIN-KEYWORD,gvt2,🎬 YouTube
   - DOMAIN-SUFFIX,doubleclick.net,🎬 YouTube
-  - DOMAIN-SUFFIX,googleadservices.com,🎬 YouTube
-  - DOMAIN-SUFFIX,googlesyndication.com,🎬 YouTube
   - DOMAIN-SUFFIX,bahamut.com.tw,🔰 境外流量
   - DOMAIN-SUFFIX,gamer.com.tw,🔰 境外流量
   - DOMAIN,gamer-cds.cdn.hinet.net,🔰 境外流量
@@ -1483,6 +1527,78 @@ rules:
   - DOMAIN-SUFFIX,githubcopilot.com,🤖 AI
   - DOMAIN,origin-tracker.githubusercontent.com,🤖 AI
   - DOMAIN,api.github.com,🤖 AI
+  - DOMAIN,ai.google.dev,🤖 AI
+  - DOMAIN-SUFFIX,aistudio.google.com,🤖 AI
+  - DOMAIN,alkalicore-pa.clients6.google.com,🤖 AI
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com,🤖 AI
+  - DOMAIN-SUFFIX,generativeai.google,🤖 AI
+  - DOMAIN-SUFFIX,makersuite.google.com,🤖 AI
+  - DOMAIN,waa-pa.clients6.google.com,🤖 AI
+  - DOMAIN-SUFFIX,antigravity.google,🤖 AI
+  - DOMAIN-SUFFIX,antigravity.google.com,🤖 AI
+  - DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,daily-cloudcode-pa.sandbox.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,aiplatform.eu.rep.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,aiplatform.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,aiplatform.mtls.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,businessaicode.eu.rep.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,businessaicode.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,businessaicode.mtls.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,businessaicode.us.rep.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,discoveryengine.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,discoveryengine.mtls.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,eu-discoveryengine.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,eu-discoveryengine.mtls.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,us-discoveryengine.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,us-discoveryengine.mtls.googleapis.com,🤖 AI
+  - DOMAIN,aida.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,deepmind.com,🤖 AI
+  - DOMAIN-SUFFIX,deepmind.google,🤖 AI
+  - DOMAIN-SUFFIX,aisandbox-pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,bard.google.com,🤖 AI
+  - DOMAIN-SUFFIX,gemini.google,🤖 AI
+  - DOMAIN-SUFFIX,gemini.google.com,🤖 AI
+  - DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,notebook.google,🤖 AI
+  - DOMAIN-SUFFIX,notebook.google.com,🤖 AI
+  - DOMAIN-SUFFIX,notebooklm.cloud.google.com,🤖 AI
+  - DOMAIN-SUFFIX,notebooklm.google,🤖 AI
+  - DOMAIN-SUFFIX,notebooklm.google.com,🤖 AI
+  - DOMAIN,apis.google.com,🤖 AI
+  - DOMAIN,content-autofill.googleapis.com,🤖 AI
+  - DOMAIN,csp.withgoogle.com,🤖 AI
+  - DOMAIN,encrypted-tbn0.gstatic.com,🤖 AI
+  - DOMAIN,encrypted-tbn1.gstatic.com,🤖 AI
+  - DOMAIN,encrypted-tbn2.gstatic.com,🤖 AI
+  - DOMAIN,encrypted-tbn3.gstatic.com,🤖 AI
+  - DOMAIN,fonts.googleapis.com,🤖 AI
+  - DOMAIN,fonts.gstatic.com,🤖 AI
+  - DOMAIN,jnn-pa.googleapis.com,🤖 AI
+  - DOMAIN,lh3.google.com,🤖 AI
+  - DOMAIN,lh3.googleusercontent.com,🤖 AI
+  - DOMAIN,lh5.googleusercontent.com,🤖 AI
+  - DOMAIN,maps.googleapis.com,🤖 AI
+  - DOMAIN,maps.gstatic.com,🤖 AI
+  - DOMAIN,ogs.google.com,🤖 AI
+  - DOMAIN,optimizationguide-pa.googleapis.com,🤖 AI
+  - DOMAIN,play.google.com,🤖 AI
+  - DOMAIN,ssl.gstatic.com,🤖 AI
+  - DOMAIN,streetviewpixels-pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,geller-pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,🤖 AI
+  - DOMAIN,generativelanguage.mtls.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,jules.google,🤖 AI
+  - DOMAIN-SUFFIX,jules.google.com,🤖 AI
+  - DOMAIN,jules.googleapis.com,🤖 AI
+  - DOMAIN,labs.google,🤖 AI
+  - DOMAIN,appcatalyst.pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,opal.goog,🤖 AI
+  - DOMAIN-SUFFIX,opal.google,🤖 AI
+  - DOMAIN-SUFFIX,opal.google.com,🤖 AI
+  - DOMAIN-SUFFIX,opal.withgoogle.com,🤖 AI
   - DOMAIN-SUFFIX,groq.com,🤖 AI
   - DOMAIN-SUFFIX,clipdrop.co,🤖 AI
   - DOMAIN-SUFFIX,jasper.ai,🤖 AI
@@ -1519,6 +1635,47 @@ rules:
   - DOMAIN-SUFFIX,grokipedia.com,🤖 AI
   - DOMAIN-SUFFIX,grokusercontent.com,🤖 AI
   - DOMAIN-SUFFIX,x.ai,🤖 AI
+  - DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,🤖 AI
+  - DOMAIN-SUFFIX,ai.studio,🤖 AI
+  - DOMAIN-SUFFIX,gemini.gstatic.com,🤖 AI
+  - DOMAIN,geminiweb-pa.clients.google.com,🤖 AI
+  - DOMAIN,geminiweb-pa.clients6.google.com,🤖 AI
+  - DOMAIN,appsgenaiserver-pa.clients.google.com,🤖 AI
+  - DOMAIN,appsgenaiserver-pa.clients6.google.com,🤖 AI
+  - DOMAIN,appsgenaiserver-pa.googleapis.com,🤖 AI
+  - DOMAIN,cloudaicompanion.googleapis.com,🤖 AI
+  - DOMAIN,cloudcode-pa.googleapis.com,🤖 AI
+  - DOMAIN,daily-cloudcode-pa.googleapis.com,🤖 AI
+  - DOMAIN,notebooklm-pa.googleapis.com,🤖 AI
+  - DOMAIN,notebooklm.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,labstailwind.pa.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,labs.google,🤖 AI
+  - DOMAIN-SUFFIX,labs.google.com,🤖 AI
+  - DOMAIN-SUFFIX,flow.google,🤖 AI
+  - DOMAIN-SUFFIX,flow.google.com,🤖 AI
+  - DOMAIN-SUFFIX,aicode.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,aida.googleapis.com,🤖 AI
+  - DOMAIN,antigravity-pa.googleapis.com,🤖 AI
+  - DOMAIN,antigravity.googleapis.com,🤖 AI
+  - DOMAIN-SUFFIX,antigravity-unleash.goog,🤖 AI
+  - DOMAIN-SUFFIX,stitch.withgoogle.com,🤖 AI
+  - DOMAIN-SUFFIX,gemma.ai,🤖 AI
+  - DOMAIN-SUFFIX,ant.dev,🤖 AI
+  - DOMAIN-SUFFIX,anthropic.team,🤖 AI
+  - DOMAIN-SUFFIX,antspace.dev,🤖 AI
+  - DOMAIN-SUFFIX,chatbotclaude.com,🤖 AI
+  - DOMAIN-SUFFIX,claude.app,🤖 AI
+  - DOMAIN-SUFFIX,claude.dev,🤖 AI
+  - DOMAIN-SUFFIX,claude.new,🤖 AI
+  - DOMAIN-SUFFIX,claude.site,🤖 AI
+  - DOMAIN-SUFFIX,claudeacademy.com,🤖 AI
+  - DOMAIN-SUFFIX,claudemcpclient.com,🤖 AI
+  - DOMAIN-SUFFIX,claudemcpcontent.com,🤖 AI
+  - DOMAIN-SUFFIX,claudepages.dev,🤖 AI
+  - DOMAIN-SUFFIX,claudestudio.com,🤖 AI
+  - DOMAIN,servd-anthropic-website.b-cdn.net,🤖 AI
+  - DOMAIN,http-intake.logs.us5.datadoghq.com,🤖 AI
+  - DOMAIN,o1158394.ingest.us.sentry.io,🤖 AI
 
   # Proxy
   - DOMAIN-SUFFIX,archiveofourown.org,🔰 境外流量
@@ -1858,6 +2015,11 @@ rules:
   - DOMAIN-SUFFIX,teslamotors.com,🔰 境外流量
   - DOMAIN,testflight.apple.com,🔰 境外流量
   - DOMAIN-SUFFIX,gotinder.com,🔰 境外流量
+  - DOMAIN,mhg0jr.launches.appsflyersdk.com,🔰 境外流量
+  - DOMAIN,mhg0jr-launches.appsflyersdk.com,🔰 境外流量
+  - DOMAIN,mhg0jr.skadsdkless.appsflyersdk.com,🔰 境外流量
+  - DOMAIN,mhg0jr-skadsdkless.appsflyersdk.com,🔰 境外流量
+  - DOMAIN,o825645.ingest.us.sentry.io,🔰 境外流量
   - DOMAIN-SUFFIX,tindersparks.com,🔰 境外流量
   - DOMAIN-SUFFIX,2o7.net,🔰 境外流量
   - DOMAIN-SUFFIX,4everProxy.com,🔰 境外流量
