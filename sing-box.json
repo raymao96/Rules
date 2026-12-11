@@ -1,0 +1,864 @@
+{
+    "$schema": "https://sing-box.sagernet.org/schema.json",
+    "log": {
+        "level": "info",
+        "timestamp": true
+    },
+    "http_clients": [
+        {
+            "tag": "direct-http"
+        }
+    ],
+    "dns": {
+        "servers": [
+            {
+                "tag": "remote",
+                "type": "https",
+                "server": "1.1.1.1",
+                "detour": "🔰 境外流量"
+            },
+            {
+                "tag": "local",
+                "type": "https",
+                "server": "223.5.5.5"
+            },
+            {
+                "tag": "tailscale",
+                "type": "udp",
+                "server": "100.100.100.100"
+            }
+        ],
+        "rules": [
+            {
+                "domain_suffix": [
+                    "ts.net"
+                ],
+                "server": "tailscale"
+            },
+            {
+                "clash_mode": "直連",
+                "server": "local"
+            },
+            {
+                "clash_mode": "全域",
+                "server": "remote"
+            },
+            {
+                "rule_set": [
+                    "category-ads-all"
+                ],
+                "action": "reject"
+            },
+            {
+                "rule_set": [
+                    "geosite-private",
+                    "geosite-cn"
+                ],
+                "server": "local"
+            }
+        ],
+        "final": "remote",
+        "strategy": "prefer_ipv4"
+    },
+    "experimental": {
+        "cache_file": {
+            "enabled": true,
+            "path": "cache.db",
+            "cache_id": "cache_db",
+            "store_fakeip": true,
+            "store_dns": true
+        },
+        "clash_api": {
+            "external_controller": "127.0.0.1:9090",
+            "default_mode": "分流"
+        }
+    },
+    "inbounds": [
+        {
+            "type": "tun",
+            "tag": "tun-in",
+            "address": [
+                "172.19.0.1/30",
+                "2001:0470:f9da:fdfa::1/64"
+            ],
+            "route_exclude_address": [
+                "100.64.0.0/10",
+                "100.100.100.100/32",
+                "fd7a:115c:a1e0::/48"
+            ],
+            "mtu": 9000,
+            "stack": "system",
+            "auto_route": true,
+            "strict_route": true
+        },
+        {
+            "type": "socks",
+            "tag": "socks-in",
+            "listen": "127.0.0.1",
+            "listen_port": 2333
+        },
+        {
+            "type": "mixed",
+            "tag": "mixed-in",
+            "listen": "127.0.0.1",
+            "listen_port": 2334
+        }
+    ],
+    "outbounds": [
+        {
+            "type": "selector",
+            "tag": "🔰 境外流量",
+            "outbounds": [
+                "{all}",
+                "♻️ Auto",
+                "🇨🇳 境內流量"
+            ]
+        },
+        {
+            "type": "selector",
+            "tag": "🇨🇳 境內流量",
+            "default": "direct",
+            "outbounds": [
+                "direct"
+            ],
+            "exclude": ".*"
+        },
+        {
+            "type": "urltest",
+            "tag": "♻️ Auto",
+            "outbounds": [],
+            "url": "http://cp.cloudflare.com/generate_204",
+            "interval": "3m",
+            "tolerance": 50,
+            "include": "TW|HK|MO|JP|KR|SG|US|台|台灣|港|香港|澳|日|日本|韓|韓國|韩|新|新加坡|美|美國",
+            "fallback": ".*"
+        },
+        {
+            "type": "selector",
+            "tag": "🤖 AI",
+            "default": "🔰 境外流量",
+            "outbounds": [
+                "{all}",
+                "🔰 境外流量"
+            ],
+            "include": "TW|HK|JP|KR|SG|US|DE|台|台灣|港|香港|日|日本|韓|韓國|韩|新|新加坡|美|美國|德|德國",
+            "fallback": "🔰 境外流量"
+        },
+        {
+            "type": "selector",
+            "tag": "🍎 Apple",
+            "default": "🇨🇳 境內流量",
+            "outbounds": [
+                "🇨🇳 境內流量",
+                "🔰 境外流量"
+            ],
+            "exclude": ".*"
+        },
+        {
+            "type": "selector",
+            "tag": "Ⓜ️ Microsoft",
+            "default": "🇨🇳 境內流量",
+            "outbounds": [
+                "🇨🇳 境內流量",
+                "🔰 境外流量"
+            ],
+            "exclude": ".*"
+        },
+        {
+            "type": "selector",
+            "tag": "✈️ Telegram",
+            "default": "🔰 境外流量",
+            "outbounds": [
+                "{all}",
+                "🔰 境外流量",
+                "♻️ Auto"
+            ],
+            "exclude": ".*"
+        },
+        {
+            "type": "selector",
+            "tag": "🎬 YouTube",
+            "default": "🔰 境外流量",
+            "outbounds": [
+                "{all}",
+                "🔰 境外流量"
+            ],
+            "include": "TW|HK|MO|JP|KR|SG|US|台|台灣|港|香港|澳|日|日本|韓|韓國|韩|新|新加坡|美|美國",
+            "fallback": "🔰 境外流量"
+        },
+        {
+            "type": "selector",
+            "tag": "🎬 Netflix",
+            "default": "🔰 境外流量",
+            "outbounds": [
+                "{all}",
+                "🔰 境外流量"
+            ],
+            "include": "TW|HK|JP|SG|US|台|台灣|港|香港|日|日本|新|新加坡|美|美國",
+            "fallback": "🔰 境外流量"
+        },
+        {
+            "type": "selector",
+            "tag": "🎬 Disney",
+            "default": "🔰 境外流量",
+            "outbounds": [
+                "{all}",
+                "🔰 境外流量"
+            ],
+            "include": "TW|HK|JP|SG|US|台|台灣|港|香港|日|日本|新|新加坡|美|美國",
+            "fallback": "🔰 境外流量"
+        },
+        {
+            "type": "selector",
+            "tag": "🎬 BiliBili",
+            "default": "🇨🇳 境內流量",
+            "outbounds": [
+                "🇨🇳 境內流量",
+                "{all}"
+            ],
+            "include": "/\\b(TW|HK|MO)\\b|🇹🇼|🇭🇰|🇲🇴|台灣|臺灣|香港|澳門/u",
+            "fallback": "🇨🇳 境內流量"
+        },
+        {
+            "type": "direct",
+            "tag": "direct"
+        }
+    ],
+    "route": {
+        "auto_detect_interface": true,
+        "default_http_client": "direct-http",
+        "default_domain_resolver": "local",
+        "final": "🔰 境外流量",
+        "rules": [
+            {
+                "action": "sniff"
+            },
+            {
+                "protocol": "dns",
+                "action": "hijack-dns"
+            },
+            {
+                "clash_mode": "直連",
+                "outbound": "direct"
+            },
+            {
+                "clash_mode": "全域",
+                "outbound": "🔰 境外流量"
+            },
+            {
+                "network": "udp",
+                "port": 443,
+                "action": "reject"
+            },
+            {
+                "ip_is_private": true,
+                "outbound": "direct"
+            },
+            {
+                "domain_suffix": [
+                    "ts.net"
+                ],
+                "outbound": "direct"
+            },
+            {
+                "ip_cidr": [
+                    "100.64.0.0/10",
+                    "fd7a:115c:a1e0::/48"
+                ],
+                "outbound": "direct"
+            },
+            {
+                "domain_suffix": [
+                    "my.yecaoyun.com"
+                ],
+                "outbound": "direct"
+            },
+            {
+                "ip_cidr": [
+                    "8.8.8.8/32",
+                    "8.8.4.4/32",
+                    "1.1.1.1/32",
+                    "1.0.0.1/32"
+                ],
+                "outbound": "🔰 境外流量"
+            },
+            {
+                "ip_cidr": [
+                    "119.29.29.98/32",
+                    "119.29.29.99/32",
+                    "119.28.28.98/32",
+                    "203.107.1.0/24"
+                ],
+                "action": "reject"
+            },
+            {
+                "domain": [
+                    "httpdns.alicdn.com",
+                    "httpdns-api.aliyuncs.com",
+                    "httpdns-sc.aliyuncs.com",
+                    "httpdns.volcengineapi.com",
+                    "httpdns.huaweicloud.com",
+                    "httpdns.n.netease.com",
+                    "httpdns.baidu.com",
+                    "httpdns.baidubce.com",
+                    "httpdns.bilivideo.com",
+                    "httpdns.meituan.com",
+                    "httpdns.pro",
+                    "gslb.xiaohongshu.com",
+                    "gslb.rnote.com"
+                ],
+                "action": "reject"
+            },
+            {
+                "domain_suffix": [
+                    "browserleaks.com",
+                    "dnsleaktest.com",
+                    "ipleak.net"
+                ],
+                "outbound": "🔰 境外流量"
+            },
+            {
+                "rule_set": [
+                    "category-ads-all"
+                ],
+                "action": "reject"
+            },
+            {
+                "domain_suffix": [
+                    "h-adashx.ut.cainiao.com",
+                    "adashx.ut.cainiao.com",
+                    "cainiao-app-logs.cn-zhangjiakou.log.aliyuncs.com"
+                ],
+                "action": "reject"
+            },
+            {
+                "rule_set": [
+                    "geosite-youtube"
+                ],
+                "outbound": "🎬 YouTube"
+            },
+            {
+                "domain_suffix": [
+                    "youtube.com",
+                    "youtu.be",
+                    "googlevideo.com",
+                    "ytimg.com",
+                    "ggpht.com",
+                    "youtube-nocookie.com",
+                    "youtube-ui.l.google.com",
+                    "youtubei.googleapis.com",
+                    "yt.be",
+                    "withyoutube.com",
+                    "youtubeeducation.com",
+                    "youtubekids.com",
+                    "youtubemobilesupport.com",
+                    "gvt1.com",
+                    "doubleclick.net"
+                ],
+                "outbound": "🎬 YouTube"
+            },
+            {
+                "domain_keyword": [
+                    "gvt2",
+                    "youtube"
+                ],
+                "outbound": "🎬 YouTube"
+            },
+            {
+                "domain_suffix": [
+                    "xn--ngstr-lra8j.com"
+                ],
+                "outbound": "direct"
+            },
+            {
+                "rule_set": [
+                    "geosite-openai",
+                    "geosite-anthropic",
+                    "geosite-google-gemini",
+                    "geosite-google"
+                ],
+                "outbound": "🤖 AI"
+            },
+            {
+                "domain": [
+                    "robinfrontend-pa.googleapis.com",
+                    "proactivebackend-pa.googleapis.com",
+                    "generativelanguage.googleapis.com",
+                    "alkalimakersuite-pa.clients6.google.com",
+                    "anthropic.com.cdn.cloudflare.net",
+                    "servd-anthropic-website.b-cdn.net",
+                    "anthropic.auth0.com",
+                    "anthropic-com.ghost.io",
+                    "cdn.usefathom.com"
+                ],
+                "outbound": "🤖 AI"
+            },
+            {
+                "domain_suffix": [
+                    "antigravity.google",
+                    "antigravity-unleash.goog",
+                    "antigravity.dev",
+                    "cloudcode-pa.googleapis.com",
+                    "daily-cloudcode-pa.googleapis.com",
+                    "cloudaicompanion.googleapis.com",
+                    "ai.studio",
+                    "gemma.ai",
+                    "opal.goog",
+                    "g.ai",
+                    "c.gle",
+                    "gstatic.com",
+                    "services.googleapis.cn",
+                    "clientservices.googleapis.com",
+                    "openrouter.ai",
+                    "opencode.ai",
+                    "pi.dev",
+                    "pi-web.dev",
+                    "ant.dev",
+                    "antspace.dev",
+                    "claudemcpclient.com",
+                    "claudemcpcontent.com",
+                    "withpersona.com",
+                    "frompersona.com",
+                    "statsigapi.net"
+                ],
+                "outbound": "🤖 AI"
+            },
+            {
+                "domain_keyword": [
+                    "antigravity",
+                    "datadog",
+                    "sentry",
+                    "sift"
+                ],
+                "outbound": "🤖 AI"
+            },
+            {
+                "ip_cidr": [
+                    "160.79.104.0/21",
+                    "2607:6bc0::/32"
+                ],
+                "outbound": "🤖 AI"
+            },
+            {
+                "rule_set": [
+                    "geosite-telegram",
+                    "geoip-telegram"
+                ],
+                "outbound": "✈️ Telegram"
+            },
+            {
+                "rule_set": [
+                    "geosite-netflix",
+                    "geoip-netflix"
+                ],
+                "outbound": "🎬 Netflix"
+            },
+            {
+                "rule_set": [
+                    "geosite-disney"
+                ],
+                "outbound": "🎬 Disney"
+            },
+            {
+                "rule_set": [
+                    "geosite-bilibili"
+                ],
+                "outbound": "🎬 BiliBili"
+            },
+            {
+                "domain": [
+                    "gateway.icloud.com"
+                ],
+                "outbound": "🍎 Apple"
+            },
+            {
+                "domain_suffix": [
+                    "podcasts.apple.com",
+                    "itunes.apple.com",
+                    "pcr.apple.com",
+                    "amp-api.podcasts.apple.com"
+                ],
+                "outbound": "🍎 Apple"
+            },
+            {
+                "domain_keyword": [
+                    "audio-edge-",
+                    "podcasts"
+                ],
+                "outbound": "🍎 Apple"
+            },
+            {
+                "rule_set": [
+                    "geosite-apple",
+                    "geoip-apple"
+                ],
+                "outbound": "🍎 Apple"
+            },
+            {
+                "domain_suffix": [
+                    "copilot.microsoft.com"
+                ],
+                "outbound": "🔰 境外流量"
+            },
+            {
+                "rule_set": [
+                    "geosite-microsoft"
+                ],
+                "outbound": "Ⓜ️ Microsoft"
+            },
+            {
+                "domain": [
+                    "gamer-cds.cdn.hinet.net",
+                    "gamer2-cds.cdn.hinet.net",
+                    "bahamut.akamaized.net",
+                    "kktv-theater.kk.stream",
+                    "hls-hichannel.cdn.hinet.net"
+                ],
+                "outbound": "🔰 境外流量"
+            },
+            {
+                "domain_suffix": [
+                    "signal.org",
+                    "whispersystems.org",
+                    "signalmessenger.org",
+                    "cdn.signal.org",
+                    "storage.signal.org",
+                    "upload.signal.org",
+                    "signal.art",
+                    "bahamut.com.tw",
+                    "gamer.com.tw",
+                    "kkbox.com",
+                    "kkbox.com.tw",
+                    "kfs.io",
+                    "kktv.me",
+                    "kktv.com.tw",
+                    "d3c7rimkq79yfu.cloudfront.net",
+                    "linetv.tw",
+                    "profile.line-scdn.net",
+                    "hamivideo.hinet.net",
+                    "ott.hinet.net",
+                    "steampowered.com",
+                    "nextbank.com.tw",
+                    "ptt.cc",
+                    "niotv.com",
+                    "getupnote.com",
+                    "discordapp.net",
+                    "discord.com",
+                    "discord.gg",
+                    "missav.com",
+                    "missav.ws",
+                    "missav.ai",
+                    "eltaott.tv",
+                    "dcard.tw",
+                    "8591.com.tw",
+                    "minepi.com",
+                    "gov.tw",
+                    "gov.taipei",
+                    "technews.tw",
+                    "ebc.net.tw",
+                    "tstartel.com",
+                    "managertoday.com.tw",
+                    "mobile01.com",
+                    "eccs.tradevan.com.tw",
+                    "peccs.egress.tcs.tradevan.net",
+                    "js.stripe.com",
+                    "binance.com",
+                    "binance.me",
+                    "binance.charity",
+                    "binance.cloud",
+                    "binance.co",
+                    "binance.info",
+                    "binance.vision",
+                    "binanceapi.com",
+                    "bnappzh.co",
+                    "bnbstatic.com",
+                    "bncstatic.com",
+                    "bntrace.com",
+                    "okx.com",
+                    "okx.org",
+                    "okx-dns.com",
+                    "okx-dns1.com",
+                    "okex.com",
+                    "bybit.com",
+                    "bybit.io",
+                    "bytick.com",
+                    "bybit.biz",
+                    "bybits.com",
+                    "bybitglobal.com",
+                    "bybit-api.com",
+                    "gate.io",
+                    "gateio.services",
+                    "gateio.live",
+                    "gate.ac",
+                    "htx.com",
+                    "huobi.com",
+                    "huobi.br.com",
+                    "huobiasia.vip",
+                    "mexc.com",
+                    "mexc.co",
+                    "mexc.io",
+                    "mexc.link",
+                    "mexc.live",
+                    "mexc.app",
+                    "mexc.zone",
+                    "mexc-api.com",
+                    "mexcapi.com",
+                    "mexccdn.com",
+                    "mxc.com",
+                    "mxc.ai",
+                    "mxcapi.com",
+                    "greentreeone.com",
+                    "mocortech.com",
+                    "mocortech.net",
+                    "mexc.com.cn",
+                    "bitget.com",
+                    "bitget.fit",
+                    "bitget.vip",
+                    "bitgetapi.com",
+                    "bingx.com",
+                    "bingx.io",
+                    "kraken.com",
+                    "kraken.io",
+                    "coinbase.com",
+                    "kucoin.com",
+                    "kucoin.plus",
+                    "maicoin.com",
+                    "bitopro.com",
+                    "bitoex.com",
+                    "rybit.com",
+                    "xrex.io",
+                    "hoyabit.com",
+                    "pionex.com",
+                    "ether.fi",
+                    "etherfi.com",
+                    "plasma.org",
+                    "plasma.to",
+                    "plasmascan.to",
+                    "redotpay.com",
+                    "redotpay.cn",
+                    "redotpay.net",
+                    "safepal.com",
+                    "safepal.io",
+                    "sfp.is",
+                    "metamask.io",
+                    "trustwallet.com",
+                    "walletconnect.org",
+                    "walletconnect.com",
+                    "coinmarketcap.com",
+                    "coingecko.com",
+                    "tradingview.com"
+                ],
+                "outbound": "🔰 境外流量"
+            },
+            {
+                "domain_keyword": [
+                    "hamivideo.cdn.hinet.net",
+                    "surveycake.com",
+                    "pchome.com.tw",
+                    "binance",
+                    "okx",
+                    "bybit",
+                    "gateio",
+                    "huobi",
+                    "safepal",
+                    "metamask",
+                    "trustwallet"
+                ],
+                "outbound": "🔰 境外流量"
+            },
+            {
+                "domain_keyword": [
+                    "sns-video",
+                    "fe-video",
+                    "mediacloud",
+                    "xiaohongshu",
+                    "xhscdn",
+                    "rednote"
+                ],
+                "outbound": "🇨🇳 境內流量"
+            },
+            {
+                "domain_suffix": [
+                    "rnote.com",
+                    "xhslink.com",
+                    "goofish.com",
+                    "qhmsg.com",
+                    "alidns.com",
+                    "dnspod.com",
+                    "cainiao.com",
+                    "weixin.qq.com",
+                    "weixin.qq.com.cn",
+                    "wechat.com",
+                    "servicewechat.com",
+                    "wximg.qq.com",
+                    "wxs.qq.com",
+                    "qlogo.cn",
+                    "qpic.cn",
+                    "c6.y.qq.com",
+                    "miguvideo.com",
+                    "steamcontent.com",
+                    "steamstatic.com",
+                    "steamserver.net",
+                    "rmbgame.net"
+                ],
+                "outbound": "🇨🇳 境內流量"
+            },
+            {
+                "domain_suffix": [
+                    "xinqiucc.com",
+                    "comfylink.com",
+                    "kuiniuca.com",
+                    "qrstuvwxyzab.com",
+                    "qiezibenpao.com"
+                ],
+                "action": "reject"
+            },
+            {
+                "ip_cidr": [
+                    "101.32.0.0/16",
+                    "129.226.0.0/16"
+                ],
+                "outbound": "🇨🇳 境內流量"
+            },
+            {
+                "rule_set": [
+                    "geosite-private",
+                    "geosite-cn"
+                ],
+                "outbound": "🇨🇳 境內流量"
+            },
+            {
+                "rule_set": [
+                    "geosite-geolocation-!cn"
+                ],
+                "outbound": "🔰 境外流量"
+            },
+            {
+                "action": "resolve",
+                "server": "local"
+            },
+            {
+                "rule_set": [
+                    "geoip-cn"
+                ],
+                "outbound": "🇨🇳 境內流量"
+            }
+        ],
+        "rule_set": [
+            {
+                "tag": "category-ads-all",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-category-ads-all.srs"
+            },
+            {
+                "tag": "geosite-private",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/private.srs"
+            },
+            {
+                "tag": "geosite-youtube",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/youtube.srs"
+            },
+            {
+                "tag": "geosite-openai",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/openai.srs"
+            },
+            {
+                "tag": "geosite-anthropic",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/anthropic.srs"
+            },
+            {
+                "tag": "geosite-google-gemini",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/google-gemini.srs"
+            },
+            {
+                "tag": "geosite-google",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/google.srs"
+            },
+            {
+                "tag": "geosite-telegram",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/telegram.srs"
+            },
+            {
+                "tag": "geoip-telegram",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geoip/telegram.srs"
+            },
+            {
+                "tag": "geosite-netflix",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/SagerNet/sing-geosite@rule-set/geosite-netflix.srs"
+            },
+            {
+                "tag": "geoip-netflix",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geoip/netflix.srs"
+            },
+            {
+                "tag": "geosite-disney",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/disney.srs"
+            },
+            {
+                "tag": "geosite-bilibili",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/bilibili.srs"
+            },
+            {
+                "tag": "geosite-apple",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/apple.srs"
+            },
+            {
+                "tag": "geoip-apple",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo-lite/geoip/apple.srs"
+            },
+            {
+                "tag": "geosite-microsoft",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/microsoft.srs"
+            },
+            {
+                "tag": "geosite-cn",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/cn.srs"
+            },
+            {
+                "tag": "geoip-cn",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geoip/cn.srs"
+            },
+            {
+                "tag": "geosite-geolocation-!cn",
+                "type": "remote",
+                "format": "binary",
+                "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/geosite/geolocation-!cn.srs"
+            }
+        ]
+    }
+}
