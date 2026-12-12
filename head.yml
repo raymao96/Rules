@@ -82,15 +82,15 @@ dns:
 proxies:
 
 proxy-groups:
-  - { name: "🔰 境外流量", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量"] }
-  - { name: "🇨🇳 境内流量", type: select, proxies: ["DIRECT",/^(?=.*aaa)(?=.*bbb).*$/], url: "https://connectivitycheck.platform.hicloud.com/generate_204" }
+  - { name: "🔰 境外流量", type: select, proxies: ["{all}", "♻️ Auto", "🇨🇳 境内流量"] }
+  - { name: "🇨🇳 境内流量", type: select, proxies: ["DIRECT", "/(?!)/"], url: "https://connectivitycheck.platform.hicloud.com/generate_204" }
   - { name: "♻️ Auto", type: fallback, proxies: [/^(.*)(TW|HK|MO|JP|KR|SG|US)+(.*)$/], url: "http://www.gstatic.com/generate_204", interval: 180 }
-  - { name: "🤖 AI", type: select, proxies: ["♻️ Auto", "🇨🇳 境内流量", /^(.*)(TW|HK|JP|KR|SG|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
-  - { name: "🍎 Apple", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto", /^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
-  - { name: "Ⓜ️ Microsoft", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto", /^(.*)(TW|HK|JP|KR|SG|US)+(.*)$/] }
-  - { name: "🎬 YouTube", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|MO|JP|KR|SG|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
-  - { name: "🎬 Netflix", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|JP|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
-  - { name: "🎬 Disney", type: select, proxies: ["♻️ Auto", /^(.*)(TW|HK|JP|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
-  - { name: "🎬 BiliBili", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto",/^(.*)(TW|HK|MO)+(.*)$/], url: "https://connectivitycheck.platform.hicloud.com/generate_204" }
+  - { name: "🤖 AI", type: select, proxies: ["🔰 境外流量", /^(.*)(TW|HK|JP|KR|SG|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🍎 Apple", type: select, proxies: ["🇨🇳 境内流量","🔰 境外流量", "/(?!)/"] }
+  - { name: "Ⓜ️ Microsoft", type: select, proxies: ["🇨🇳 境内流量","🔰 境外流量", "/(?!)/"] }
+  - { name: "🎬 YouTube", type: select, proxies: ["🔰 境外流量", "♻️ Auto", /^(.*)(TW|HK|MO|JP|KR|SG|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 Netflix", type: select, proxies: ["🔰 境外流量", "♻️ Auto", /^(.*)(TW|HK|JP|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 Disney", type: select, proxies: ["🔰 境外流量", "♻️ Auto", /^(.*)(TW|HK|JP|US|DE)+(.*)$/], url: "http://www.gstatic.com/generate_204" }
+  - { name: "🎬 BiliBili", type: select, proxies: ["🇨🇳 境内流量", "♻️ Auto", /^(.*)(TW|HK|MO)+(.*)$/], url: "https://connectivitycheck.platform.hicloud.com/generate_204" }
 
 rules:
